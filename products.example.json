@@ -1,0 +1,27 @@
+[
+  {
+    "ml_item_id": "MLB25683624",
+    "url": "https://www.mercadolivre.com.br/p/MLB25683624",
+    "category": "vitamina-d",
+    "product_name": "Nutrify Vitamina D3 2000 UI — 120 Cápsulas (produto de teste)"
+  },
+
+  { "ml_item_id": "MLB_CREATINA_1", "url": "https://www.mercadolivre.com.br/p/MLB_CREATINA_1", "category": "creatina", "product_name": null },
+  { "ml_item_id": "MLB_CREATINA_2", "url": "https://www.mercadolivre.com.br/p/MLB_CREATINA_2", "category": "creatina", "product_name": null },
+  { "ml_item_id": "MLB_CREATINA_3", "url": "https://www.mercadolivre.com.br/p/MLB_CREATINA_3", "category": "creatina", "product_name": null },
+
+  { "ml_item_id": "MLB_WHEY_1", "url": "https://www.mercadolivre.com.br/p/MLB_WHEY_1", "category": "whey-protein", "product_name": null },
+  { "ml_item_id": "MLB_WHEY_2", "url": "https://www.mercadolivre.com.br/p/MLB_WHEY_2", "category": "whey-protein", "product_name": null },
+  { "ml_item_id": "MLB_WHEY_3", "url": "https://www.mercadolivre.com.br/p/MLB_WHEY_3", "category": "whey-protein", "product_name": null },
+
+  { "ml_item_id": "MLB_VITD_2", "url": "https://www.mercadolivre.com.br/p/MLB_VITD_2", "category": "vitamina-d", "product_name": null },
+  { "ml_item_id": "MLB_VITD_3", "url": "https://www.mercadolivre.com.br/p/MLB_VITD_3", "category": "vitamina-d", "product_name": null },
+
+  { "ml_item_id": "MLB_MAGNESIO_1", "url": "https://www.mercadolivre.com.br/p/MLB_MAGNESIO_1", "category": "magnesio", "product_name": null },
+  { "ml_item_id": "MLB_MAGNESIO_2", "url": "https://www.mercadolivre.com.br/p/MLB_MAGNESIO_2", "category": "magnesio", "product_name": null },
+  { "ml_item_id": "MLB_MAGNESIO_3", "url": "https://www.mercadolivre.com.br/p/MLB_MAGNESIO_3", "category": "magnesio", "product_name": null },
+
+  { "ml_item_id": "MLB_OMEGA3_1", "url": "https://www.mercadolivre.com.br/p/MLB_OMEGA3_1", "category": "omega-3", "product_name": null },
+  { "ml_item_id": "MLB_OMEGA3_2", "url": "https://www.mercadolivre.com.br/p/MLB_OMEGA3_2", "category": "omega-3", "product_name": null },
+  { "ml_item_id": "MLB_OMEGA3_3", "url": "https://www.mercadolivre.com.br/p/MLB_OMEGA3_3", "category": "omega-3", "product_name": null }
+]
