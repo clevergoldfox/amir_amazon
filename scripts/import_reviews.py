@@ -22,21 +22,12 @@ sys.path.insert(0, str(ROOT))
 from src.config import ConfigError, load_settings  # noqa: E402
 from src.db import Database  # noqa: E402
 from src.models import ProductInput  # noqa: E402
+from src.products import load_catalog, lookup_product  # noqa: E402
 from src.normalize import normalize_item  # noqa: E402
 
 log = logging.getLogger("pipeline.import")
 
 CSV_FIELDS = ("id", "rating", "content", "date_str", "title", "likes")
-
-
-def _load_product(item_id: str, products_path: Path) -> ProductInput | None:
-    if not products_path.exists():
-        return None
-    data = json.loads(products_path.read_text(encoding="utf-8"))
-    for row in data:
-        if row.get("ml_item_id") == item_id:
-            return ProductInput(**row)
-    return None
 
 
 def _load_items(path: Path) -> list[dict]:
@@ -64,7 +55,8 @@ def import_reviews(
     settings = load_settings(require_actor=False)
     db = Database(settings.supabase_url, settings.supabase_service_role_key)
 
-    product = _load_product(item_id, ROOT / "products.json")
+    catalog = load_catalog(ROOT / "products.json") if (ROOT / "products.json").exists() else []
+    product = lookup_product(catalog, item_id)
     cat = category or (product.category if product else None)
     prod_url = url or (product.url if product else f"https://www.mercadolivre.com.br/p/{item_id}")
     name = product_name if product_name is not None else (product.product_name if product else None)

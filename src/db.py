@@ -29,15 +29,33 @@ class Database:
         self._client: Client = create_client(url, service_role_key)
 
     # --- products -----------------------------------------------------------
+    def get_product_name(self, ml_item_id: str) -> str | None:
+        res = (
+            self._client.table("products")
+            .select("product_name")
+            .eq("ml_item_id", ml_item_id)
+            .limit(1)
+            .execute()
+        )
+        if not res.data:
+            return None
+        return res.data[0].get("product_name")
+
     def upsert_product(
         self, *, ml_item_id: str, url: str, category: str, product_name: str | None
     ) -> str:
-        """Cria/atualiza o produto e retorna seu id (uuid)."""
+        """Cria/atualiza o produto e retorna seu id (uuid).
+
+        Nunca apaga um product_name já gravado quando o caller envia None.
+        """
+        name = product_name
+        if not name:
+            name = self.get_product_name(ml_item_id)
         payload = {
             "ml_item_id": ml_item_id,
             "url": url,
             "category": category,
-            "product_name": product_name,
+            "product_name": name,
             "updated_at": _now_iso(),
         }
         res = (

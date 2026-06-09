@@ -23,6 +23,7 @@ from .config import Settings
 from .db import Database
 from .models import ProductInput
 from .normalize import normalize_item
+from .products import resolve_product_name
 
 log = logging.getLogger("pipeline")
 
@@ -59,6 +60,7 @@ def collect_product(
     db: Database,
     product: ProductInput,
     resume: bool = True,
+    catalog: list[ProductInput] | None = None,
 ) -> ProductResult:
     """Coleta um único produto de ponta a ponta. Não levanta — retorna estado."""
     ml = product.ml_item_id
@@ -67,11 +69,16 @@ def collect_product(
         log.info("[%s] já concluído anteriormente — pulando (resume)", ml)
         return ProductResult(ml, "skipped")
 
+    product_name = resolve_product_name(
+        product=product,
+        catalog=catalog,
+        existing_name=db.get_product_name(ml),
+    )
     product_id = db.upsert_product(
         ml_item_id=ml,
         url=product.url,
         category=product.category,
-        product_name=product.product_name,
+        product_name=product_name,
     )
     run_id = db.start_run(product_id=product_id, ml_item_id=ml)
     apify_run_id = None
@@ -153,7 +160,12 @@ def collect_all(
             log.info("=== (%d/%d) %s [%s] ===", i, len(products), product.ml_item_id, product.category)
             results.append(
                 collect_product(
-                    settings=settings, apify=apify, db=db, product=product, resume=resume
+                    settings=settings,
+                    apify=apify,
+                    db=db,
+                    product=product,
+                    resume=resume,
+                    catalog=products,
                 )
             )
     return results

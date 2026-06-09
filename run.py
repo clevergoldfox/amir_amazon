@@ -18,7 +18,6 @@ Comandos:
 from __future__ import annotations
 
 import argparse
-import json
 import logging
 import sys
 from pathlib import Path
@@ -46,10 +45,9 @@ def _setup_logging() -> None:
 
 
 def _load_products(path: str) -> list:
-    from src.models import ProductInput
+    from src.products import load_catalog
 
-    data = json.loads(Path(path).read_text(encoding="utf-8"))
-    return [ProductInput(**p) for p in data]
+    return load_catalog(path)
 
 
 def cmd_check(_args) -> int:
@@ -111,13 +109,24 @@ def cmd_run_one(args) -> int:
         print(f"[BLOQUEADO] {e}")
         return 1
 
+    from src.products import enrich_product, load_catalog
+
     product = ProductInput(
         ml_item_id=args.item_id, url=args.url, category=args.category, product_name=args.name
     )
+    catalog_path = Path("products.json")
+    catalog = load_catalog(catalog_path) if catalog_path.exists() else []
+    product = enrich_product(product, catalog)
+
     db = Database(settings.supabase_url, settings.supabase_service_role_key)
     with ApifyClient(settings.apify_token) as apify:
         result = collect_product(
-            settings=settings, apify=apify, db=db, product=product, resume=not args.no_resume
+            settings=settings,
+            apify=apify,
+            db=db,
+            product=product,
+            resume=not args.no_resume,
+            catalog=catalog,
         )
     print(f"\nResultado: {result}")
     return 0 if result.status in ("succeeded", "skipped") else 1

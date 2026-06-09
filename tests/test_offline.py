@@ -19,6 +19,8 @@ from src.normalize import (  # noqa: E402
     normalize_item,
     parse_relative_pt_date,
 )
+from src.models import ProductInput  # noqa: E402
+from src.products import enrich_product, resolve_product_name  # noqa: E402
 
 failures = []
 
@@ -94,6 +96,49 @@ rs = normalize_item(saswave_item, ml_item_id="MLB25683624", category="vitamina-d
                     review_id_field="id")
 check("item saswave: dedup usa id", rs.dedup_key == "mlid:MLB25683624:rid:2934263063")
 check("item saswave: date_str parseado", rs.review_date is not None)
+
+# --- 6c. product_name: catálogo e preservação no upsert ----------------------
+catalog = [
+    ProductInput(
+        ml_item_id="MLB18725310",
+        url="https://www.mercadolivre.com.br/p/MLB18725310",
+        category="creatina",
+        product_name="Soldiers Nutrition Creatina Monohidratada 1kg",
+    )
+]
+bare = ProductInput(
+    ml_item_id="MLB18725310",
+    url="https://www.mercadolivre.com.br/p/MLB18725310",
+    category="creatina",
+)
+check(
+    "resolve usa catálogo quando product_name ausente",
+    resolve_product_name(product=bare, catalog=catalog)
+    == "Soldiers Nutrition Creatina Monohidratada 1kg",
+)
+check(
+    "resolve preserva nome explícito",
+    resolve_product_name(
+        product=ProductInput(
+            ml_item_id="MLB18725310",
+            url=bare.url,
+            category="creatina",
+            product_name="Nome manual",
+        ),
+        catalog=catalog,
+        existing_name="Nome antigo",
+    )
+    == "Nome manual",
+)
+check(
+    "resolve usa valor existente no banco",
+    resolve_product_name(product=bare, existing_name="Nome gravado") == "Nome gravado",
+)
+enriched = enrich_product(bare, catalog)
+check(
+    "enrich preenche product_name do catálogo",
+    enriched.product_name == "Soldiers Nutrition Creatina Monohidratada 1kg",
+)
 
 # --- 7. Guarda de config contra placeholder e anon key ----------------------
 os.environ["APIFY_TOKEN"] = "apify_api_[seu token aqui]"
